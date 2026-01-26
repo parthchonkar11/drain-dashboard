@@ -1,7 +1,7 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
-<title>Smart Drain Dashboard (MQTT)</title>
+<title>Sensor Mitra</title>
 
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -49,7 +49,7 @@ body { background:#0b1220; font-family:Arial; color:white; margin:0; }
 <body>
 
 <div class="top">
-  <h1>Smart Drain Health Monitoring (MQTT)</h1>
+  <h1>Sensor Mitra</h1>
 </div>
 
 <div class="tabs">
@@ -114,10 +114,8 @@ client.on("message",(t,m)=>{
 
   lastSeen[node]=Date.now();
 
-  // ====== FIXED REAL-WORLD LOGIC ======
   const depth = 200;
   const safeDistance = Math.max(0, Math.min(depth, d.water));
-
   const fullness = 100 - (safeDistance / depth) * 100;
   const score = Math.max(0, Math.min(100, Math.round((safeDistance / depth) * 100)));
 
@@ -143,7 +141,7 @@ client.on("message",(t,m)=>{
 setInterval(()=>{
   const now=Date.now();
   ["node1","node2","node3"].forEach(node=>{
-    if(now-lastSeen[node]>15000){
+    if(now-lastSeen[node]>5000){
       const n=node.replace("node","");
       document.getElementById("b"+n).innerText="OFFLINE";
       document.getElementById("b"+n).className="badge offline";
@@ -153,15 +151,28 @@ setInterval(()=>{
 
 const style={
   responsive:true,
-  plugins:{legend:{labels:{color:"white"}}},
+  plugins:{legend:{labels:{color:"white",font:{weight:"bold"}}}},
   scales:{
-    x:{ticks:{color:"#94a3b8"}},
-    y:{ticks:{color:"#94a3b8",stepSize:10},min:0,max:100}
+    x:{ticks:{color:"#94a3b8",font:{weight:"bold"}}},
+    y:{ticks:{color:"#94a3b8",stepSize:10,font:{weight:"bold"}},min:0,max:100}
   }
 };
 
 const waterChart=new Chart(document.getElementById("waterChart"),{type:"line",data:{labels:[],datasets:[{label:"Water Level",data:[],borderColor:"#38bdf8",tension:0.4}]},options:style});
-const gasChart=new Chart(document.getElementById("gasChart"),{type:"line",data:{labels:[],datasets:[{label:"Gas Level",data:[],borderColor:"#facc15",tension:0.4}]},options:style});
+
+const gasChart=new Chart(document.getElementById("gasChart"),{
+  type:"line",
+  data:{labels:[],datasets:[{label:"Gas Level",data:[],borderColor:"#facc15",tension:0.4}]},
+  options:{
+    responsive:true,
+    plugins:{legend:{labels:{color:"white",font:{weight:"bold"}}}},
+    scales:{
+      x:{ticks:{color:"#94a3b8",font:{weight:"bold"}}},
+      y:{ticks:{color:"#94a3b8",stepSize:50,font:{weight:"bold"}},min:0,max:600}
+    }
+  }
+});
+
 const healthChart=new Chart(document.getElementById("healthChart"),{type:"line",data:{labels:[],datasets:[{label:"Health Score",data:[],borderColor:"#22c55e",tension:0.4}]},options:style});
 
 function updateCharts(){
